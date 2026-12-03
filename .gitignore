@@ -1,0 +1,17 @@
+/target/
+/.idea/
+/.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+application-local.*
+application-secrets.*
+*.log
+/photos/
+/uploads/
+/data/
+*.sql.gz
+*.dump
+.DS_Store
+Thumbs.db
