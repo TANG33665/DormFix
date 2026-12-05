@@ -39,4 +39,4 @@ The repository contains the source and schema scripts. A hosted demonstration re
 
 ## Remaining work
 
-Add the option to return an unresolved repair for reassignment, progress notes, repair ratings, private photo uploads and reporting. The project proposal defines the actor permissions and record history for those features.
+Students can return unresolved repairs for reassignment with a reason. The administrator sees the reason in the pending queue, and the prior repair result stays in the audit history. Technicians can save progress notes while a repair is in progress. Students see the latest note in My Requests. Students can optionally rate their own closed repairs once. Pending features include private photo uploads and reporting. The project proposal defines the actor permissions and record history for those features.

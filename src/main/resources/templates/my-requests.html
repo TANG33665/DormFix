@@ -37,7 +37,13 @@
             <tr th:each="ticket : ${requests}">
                 <td th:text="|#${ticket.id()}|"></td>
                 <td th:text="${ticket.category()}"></td>
-                <td th:text="${ticket.description()}"></td>
+                <td>
+                    <div th:text="${ticket.description()}"></div>
+                    <div class="small mt-2" th:if="${ticket.progressNote() != null}">
+                        <strong>Latest progress note</strong>
+                        <div th:text="${ticket.progressNote()}"></div>
+                    </div>
+                </td>
                 <td th:text="${ticket.repairResult() ?: '—'}"></td>
                 <td th:text="${ticket.status() == 'PENDING_ASSIGNMENT'
                     ? 'Pending Assignment'
@@ -48,6 +54,37 @@
                           method="post">
                         <button class="btn btn-primary" type="submit">Confirm repair</button>
                     </form>
+                    <form class="mt-3" th:if="${ticket.status() == 'AWAITING_CONFIRMATION'}"
+                          th:action="@{/student/requests/{id}/return(id=${ticket.id()})}"
+                          method="post">
+                        <input type="hidden" name="version" th:value="${ticket.version()}">
+                        <label class="form-label" th:for="|return-reason-${ticket.id()}|">
+                            Why is the repair still unresolved?
+                        </label>
+                        <textarea class="form-control mb-2" th:id="|return-reason-${ticket.id()}|"
+                                  name="reason" rows="2" maxlength="2000" required></textarea>
+                        <button class="btn btn-outline-secondary" type="submit">Return for reassignment</button>
+                    </form>
+                    <details th:if="${ticket.status() == 'CLOSED' and ticket.rating() == null}">
+                        <summary>Rate repair</summary>
+                        <form class="mt-2" th:action="@{/student/requests/{id}/feedback(id=${ticket.id()})}"
+                              method="post">
+                            <label class="form-label" th:for="|rating-${ticket.id()}|">Rating</label>
+                            <select class="form-select mb-2" th:id="|rating-${ticket.id()}|" name="rating" required>
+                                <option value="" selected disabled>Choose a rating</option>
+                                <option th:each="stars : ${#numbers.sequence(1, 5)}" th:value="${stars}"
+                                        th:text="|${stars} / 5|"></option>
+                            </select>
+                            <label class="form-label" th:for="|comment-${ticket.id()}|">Comment (optional)</label>
+                            <textarea class="form-control mb-2" th:id="|comment-${ticket.id()}|"
+                                      name="comment" rows="2" maxlength="1000"></textarea>
+                            <button class="btn btn-outline-primary" type="submit">Save rating</button>
+                        </form>
+                    </details>
+                    <div th:if="${ticket.rating() != null}">
+                        <strong th:text="|Rated ${ticket.rating()} / 5|"></strong>
+                        <div th:if="${ticket.ratingComment() != null}" th:text="${ticket.ratingComment()}"></div>
+                    </div>
                 </td>
             </tr>
             </tbody>

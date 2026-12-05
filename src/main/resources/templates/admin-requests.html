@@ -33,7 +33,13 @@
             <tr th:each="ticket : ${requests}">
                 <td th:text="|#${ticket.id()}|"></td>
                 <td th:text="${ticket.category()}"></td>
-                <td th:text="${ticket.description()}"></td>
+                <td>
+                    <div th:text="${ticket.description()}"></div>
+                    <div class="small mt-2" th:if="${ticket.returnReason() != null}">
+                        <strong>Reason for return</strong>
+                        <div th:text="${ticket.returnReason()}"></div>
+                    </div>
+                </td>
                 <td>
                     <form class="d-flex gap-2"
                           th:unless="${#lists.isEmpty(staffOptions)}"

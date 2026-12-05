@@ -96,6 +96,33 @@ public class StaffRequestService {
                 "AWAITING_CONFIRMATION", detail);
     }
 
+    @Transactional
+    public void addProgressNote(long requestId, String staffUsername, String note) {
+        String detail = note == null ? "" : note.strip();
+        if (detail.isEmpty() || detail.length() > 2000) {
+            throw new IllegalArgumentException("Enter a progress note between 1 and 2,000 characters.");
+        }
+
+        var params = new MapSqlParameterSource()
+                .addValue("requestId", requestId)
+                .addValue("username", staffUsername);
+        int updated = jdbc.update("""
+                UPDATE repair_requests r
+                JOIN users u ON u.id = r.assigned_staff_id
+                SET r.version = r.version + 1
+                WHERE r.id = :requestId
+                  AND r.status = 'IN_PROGRESS'
+                  AND u.username = :username
+                  AND u.role = 'MAINTENANCE_STAFF'
+                  AND u.enabled = TRUE
+                """, params);
+        if (updated != 1) {
+            throw new IllegalArgumentException("A progress note can only be added to your in-progress requests.");
+        }
+
+        recordHistory(requestId, "PROGRESS_UPDATED", "IN_PROGRESS", "IN_PROGRESS", detail);
+    }
+
     private void recordHistory(long requestId, String event, String fromStatus,
                                String toStatus, String note) {
         var params = new MapSqlParameterSource()

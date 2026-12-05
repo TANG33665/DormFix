@@ -67,10 +67,17 @@ public class RepairRequestService {
 
     public List<RepairRequestRow> findForStudent(String username) {
         return jdbc.query("""
-                SELECT r.id, c.name AS category, r.description, r.status, r.repair_result
+                SELECT r.id, c.name AS category, r.description, r.status, r.repair_result,
+                       r.version, progress.note AS progress_note, feedback.rating, feedback.comment
                 FROM repair_requests r
                 JOIN users u ON u.id = r.student_id
                 JOIN issue_categories c ON c.id = r.category_id
+                LEFT JOIN request_history progress ON progress.id = (
+                    SELECT MAX(h.id)
+                    FROM request_history h
+                    WHERE h.request_id = r.id AND h.event_type = 'PROGRESS_UPDATED'
+                )
+                LEFT JOIN request_feedback feedback ON feedback.request_id = r.id AND feedback.student_id = u.id
                 WHERE u.username = :username
                 ORDER BY r.created_at DESC, r.id DESC
                 """, new MapSqlParameterSource("username", username),
@@ -79,14 +86,19 @@ public class RepairRequestService {
                         row.getString("category"),
                         row.getString("description"),
                         row.getString("status"),
-                        row.getString("repair_result")));
+                        row.getString("repair_result"), null, row.getLong("version"),
+                        row.getString("progress_note"), row.getObject("rating", Integer.class),
+                        row.getString("comment")));
     }
 
     public List<RepairRequestRow> findPendingForAdmin() {
         return jdbc.query("""
-                SELECT r.id, c.name AS category, r.description, r.status
+                SELECT r.id, c.name AS category, r.description, r.status, h.note AS return_reason
                 FROM repair_requests r
                 JOIN issue_categories c ON c.id = r.category_id
+                LEFT JOIN request_history h ON h.id = (
+                    SELECT MAX(history.id) FROM request_history history WHERE history.request_id = r.id
+                ) AND h.event_type = 'RETURNED'
                 WHERE r.status = 'PENDING_ASSIGNMENT'
                 ORDER BY r.created_at ASC, r.id ASC
                 """, new MapSqlParameterSource(),
@@ -94,14 +106,15 @@ public class RepairRequestService {
                         row.getLong("id"),
                         row.getString("category"),
                         row.getString("description"),
-                        row.getString("status")));
+                        row.getString("status"), null, row.getString("return_reason"), 0, null, null, null));
     }
 
     public record RepairRequestRow(long id, String category, String description,
-                                   String status, String repairResult) {
+                                   String status, String repairResult, String returnReason, long version,
+                                   String progressNote, Integer rating, String ratingComment) {
         public RepairRequestRow(long id, String category, String description,
                                 String status) {
-            this(id, category, description, status, null);
+            this(id, category, description, status, null, null, 0, null, null, null);
         }
     }
 }

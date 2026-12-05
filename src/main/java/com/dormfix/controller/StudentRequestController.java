@@ -72,4 +72,32 @@ public class StudentRequestController {
         }
         return "redirect:/student/requests";
     }
+
+    @PostMapping("/student/requests/{id}/feedback")
+    public String rateRepair(@PathVariable("id") long id,
+                             @RequestParam(name = "rating", defaultValue = "0") int rating,
+                             @RequestParam(name = "comment", defaultValue = "") String comment,
+                             Principal student, RedirectAttributes redirect) {
+        try {
+            confirmations.rateRepair(id, student.getName(), rating, comment);
+            redirect.addFlashAttribute("message", "Rating saved for request #" + id + ".");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/requests";
+    }
+
+    @PostMapping("/student/requests/{id}/return")
+    public String returnRequest(@PathVariable("id") long id,
+                                @RequestParam("version") long version,
+                                @RequestParam(name = "reason", defaultValue = "") String reason,
+                                Principal student, RedirectAttributes redirect) {
+        try {
+            confirmations.returnForReassignment(id, version, student.getName(), reason);
+            redirect.addFlashAttribute("message", "Request #" + id + " was returned for reassignment.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/requests";
+    }
 }

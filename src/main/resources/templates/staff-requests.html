@@ -42,6 +42,15 @@
                         <button class="btn btn-primary" type="submit">Start repair</button>
                     </form>
 
+                    <form class="mb-3" th:if="${ticket.status() == 'IN_PROGRESS'}"
+                          th:action="@{/staff/requests/{id}/progress(id=${ticket.id()})}"
+                          method="post">
+                        <label class="form-label" th:for="|progress-${ticket.id()}|">Progress note</label>
+                        <textarea class="form-control mb-2" th:id="|progress-${ticket.id()}|"
+                                  name="note" rows="2" maxlength="2000" required></textarea>
+                        <button class="btn btn-outline-primary" type="submit">Save progress</button>
+                    </form>
+
                     <form th:if="${ticket.status() == 'IN_PROGRESS'}"
                           th:action="@{/staff/requests/{id}/complete(id=${ticket.id()})}"
                           method="post">

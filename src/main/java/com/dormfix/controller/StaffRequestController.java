@@ -39,6 +39,19 @@ public class StaffRequestController {
         return "redirect:/staff/requests";
     }
 
+    @PostMapping("/staff/requests/{id}/progress")
+    public String addProgressNote(@PathVariable("id") long id,
+                                  @RequestParam(name = "note", defaultValue = "") String note,
+                                  Principal staff, RedirectAttributes redirect) {
+        try {
+            requests.addProgressNote(id, staff.getName(), note);
+            redirect.addFlashAttribute("message", "Progress note added to request #" + id + ".");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/staff/requests";
+    }
+
     @PostMapping("/staff/requests/{id}/complete")
     public String completeRepair(@PathVariable("id") long id,
                                  @RequestParam(name = "result", defaultValue = "") String result,
