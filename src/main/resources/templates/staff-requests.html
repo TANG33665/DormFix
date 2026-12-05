@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assigned Requests | DormFix</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+<main class="container py-5">
+    <h1>Assigned Requests</h1>
+
+    <div class="alert alert-success" role="status"
+         th:if="${message != null}" th:text="${message}"></div>
+    <div class="alert alert-danger" role="alert"
+         th:if="${error != null}" th:text="${error}"></div>
+
+    <p th:if="${#lists.isEmpty(requests)}">You have no active repair requests.</p>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(requests)}">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Request</th>
+                <th scope="col">Category</th>
+                <th scope="col">Description</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ticket : ${requests}">
+                <td th:text="|#${ticket.id()}|"></td>
+                <td th:text="${ticket.category()}"></td>
+                <td th:text="${ticket.description()}"></td>
+                <td th:text="${#strings.replace(ticket.status(), '_', ' ')}"></td>
+                <td>
+                    <form th:if="${ticket.status() == 'ASSIGNED'}"
+                          th:action="@{/staff/requests/{id}/start(id=${ticket.id()})}"
+                          method="post">
+                        <button class="btn btn-primary" type="submit">Start repair</button>
+                    </form>
+
+                    <form th:if="${ticket.status() == 'IN_PROGRESS'}"
+                          th:action="@{/staff/requests/{id}/complete(id=${ticket.id()})}"
+                          method="post">
+                        <label class="form-label" th:for="|result-${ticket.id()}|">
+                            Repair result
+                        </label>
+                        <textarea class="form-control mb-2"
+                                  th:id="|result-${ticket.id()}|"
+                                  name="result" rows="2" maxlength="2000" required></textarea>
+                        <button class="btn btn-primary" type="submit">Complete repair</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button class="btn btn-outline-secondary" type="submit">Sign out</button>
+    </form>
+</main>
+</body>
+</html>

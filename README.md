@@ -1,36 +1,42 @@
 # DormFix
 
-Dormitory Maintenance Request and Progress Tracking Web System.
+Dormitory Maintenance Request and Progress Tracking Web System for a single campus.
 
 ## Current status
-Initial project foundation, not a completed maintenance system. No real accounts, request CRUD, database schema, upload endpoint or reporting queries are implemented yet. Do not use with real resident data.
 
-Validated locally on 3 December 2026 with Java 21.0.8: Maven BUILD SUCCESS with 5 tests, 0 failures, 0 errors and 0 skipped (isolated H2 test database). Application startup successfully connected to MySQL 8.0.37 and served the foundation homepage on localhost:8080. Project SDK and Maven Runner are set to Java 21. Business workflows and record-level permissions remain unimplemented.
+The local prototype supports student sign-in and request submission, administrator assignment, technician progress and completion, and student confirmation. Students can review their own requests and repair results. Technicians can access requests assigned to them. The application records an audit event for each workflow transition.
 
-## Stack and architecture
-Java 21, Spring Boot 3.5.16, Maven, Thymeleaf, Bootstrap, Spring Security, Spring Data JPA, MySQL, Chart.js and JUnit. One deployable layered monolith: controller → service → repository. Local photos will be served through an authorized service, never from public static directories. Bootstrap and Chart.js are packaged locally through WebJars.
+Verified locally with MySQL 8.0.37. Two synthetic repair requests completed the full workflow from submission to closure. The five foundation tests also pass with an isolated H2 database.
 
-## Open and run
-1. Open this folder in IntelliJ IDEA as a Maven project. Select JDK 21 and the bundled Maven.
-2. Start MySQL80 locally and create an empty `dormfix` database plus a dedicated local account. Do not use the MySQL administrator account for the application.
-3. Set `DORMFIX_DB_PASSWORD` privately in the local run configuration. Optional variables: `DORMFIX_DB_USER`, `DORMFIX_DB_URL`, `DORMFIX_PHOTO_DIR` (absolute external directory). Never commit credentials. `.env` is not loaded automatically.
-4. Run `DormFixApplication`, then open http://localhost:8080. Sign-in is deliberately unavailable until account provisioning is implemented.
-5. Run Maven `test` from the IDEA Maven panel. Tests use isolated H2 only; actual runtime uses MySQL. These tests do not validate MySQL compatibility or future record-level authorization.
+## Run locally
 
-## Proposal requirements
-Source: DormFix_Proposal_Updated.pdf, 17 pages; technology pp. 10, 13, workflow p. 14.
-- Roles: Student, Administrator, Maintenance Staff.
-- Lifecycle: Pending Assignment → Assigned → In Progress → Awaiting Confirmation → Closed.
-- An unresolved repair returns from Awaiting Confirmation to Pending Assignment with a reason; preserve history.
-- Services must enforce student ownership and technician assignment. Every status update records actor and time.
-- Validate optional photos, store them outside the public web directory and authorize every read against its repair request.
-- English initial interface; one campus; no chat, payments, external integrations or AI.
-- Planned demonstration: 28 February 2027, subject to advisor/calendar agreement.
+1. Open the repository as a Maven project in IntelliJ IDEA and select JDK 21.
+2. Start MySQL 8 and create a `dormfix` schema and a dedicated database account for the application. On Windows, if the `MySQL80` service is stopped, run `net start MySQL80` from an administrator terminal.
+3. For an empty schema, apply the migration and verification scripts in [the database setup guide](database/README.md). The application database account needs permission to read and modify records in `dormfix`.
+4. Set `DORMFIX_DB_PASSWORD` in the local IntelliJ run configuration. The default database username is `dormfix`. Set `DORMFIX_DB_USER` or `DORMFIX_DB_URL` if your local configuration differs.
+5. Run `DormFixApplication` and open `http://localhost:8080`. The development server listens on the local computer by default.
 
-## Next implementation steps
-Data schema and migrations; persistent users and role dashboards; request intake and private validated photos; assignment and audited workflow; confirmation, rating and return; reports; permission and transition tests; synthetic acceptance dataset.
+Run the existing tests with `mvn test` or the Maven `test` action in IntelliJ.
 
-## GitHub and demonstration deployment
-GitHub hosts source code. GitHub Pages cannot run this Java/MySQL application. Repository name, visibility and explicit publication authorization must be confirmed before any push. Do not commit personal proposal files, real resident data, photos, database dumps, credentials or build outputs.
+## Demonstrate the repair workflow
 
-Later provision one demonstration server with HTTPS, persistent MySQL storage, a persistent private photo directory, backups and synthetic data. Hosting choice, cost and deployment remain pending. No live deployment has been performed.
+Use synthetic data. Prepare one enabled account for each role in the `users` table with a BCrypt password hash, an active dormitory and room assigned to the student, and an active issue category. Keep test credentials in your local environment or share them privately with the reviewer.
+
+| Role | Local page | Action |
+| --- | --- | --- |
+| Student | `/student/dashboard` | Submit a new repair request and note its number. |
+| Administrator | `/admin/requests` | Choose an enabled technician and assign that request. |
+| Maintenance staff | `/staff/requests` | Start the assigned repair, enter the repair result, and complete the repair. |
+| Student | `/student/requests` | Review the repair result and confirm closure. |
+
+Sign out before changing roles within the same browser window. The application routes each account to its role page after sign-in.
+
+## Technology and deployment
+
+Java 21, Spring Boot 3.5, Maven, Thymeleaf, Bootstrap, Spring Security, Spring Data JPA, JDBC, MySQL and JUnit.
+
+The repository contains the source and schema scripts. A hosted demonstration requires a Java application host and a MySQL database. The verified demonstration currently runs locally.
+
+## Remaining work
+
+Add the option to return an unresolved repair for reassignment, progress notes, repair ratings, private photo uploads and reporting. The project proposal defines the actor permissions and record history for those features.

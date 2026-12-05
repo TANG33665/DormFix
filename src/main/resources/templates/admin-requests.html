@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pending Assignments | DormFix</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+<main class="container py-5">
+    <h1>Pending Assignments</h1>
+
+    <div class="alert alert-success" role="status" th:if="${assignedRequestId != null}">
+        Request <strong th:text="|#${assignedRequestId}|"></strong> assigned.
+    </div>
+    <div class="alert alert-danger" role="alert" th:if="${error != null}"
+         th:text="${error}"></div>
+
+    <p th:if="${#lists.isEmpty(requests)}">No requests are waiting for assignment.</p>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(requests)}">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Request</th>
+                <th scope="col">Category</th>
+                <th scope="col">Description</th>
+                <th scope="col">Assign to</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ticket : ${requests}">
+                <td th:text="|#${ticket.id()}|"></td>
+                <td th:text="${ticket.category()}"></td>
+                <td th:text="${ticket.description()}"></td>
+                <td>
+                    <form class="d-flex gap-2"
+                          th:unless="${#lists.isEmpty(staffOptions)}"
+                          th:action="@{/admin/requests/{id}/assign(id=${ticket.id()})}"
+                          method="post">
+                        <select class="form-select" name="staffId"
+                                th:attr="aria-label=|Technician for request #${ticket.id()}|"
+                                required>
+                            <option value="" selected disabled>Choose a technician</option>
+                            <option th:each="staff : ${staffOptions}"
+                                    th:value="${staff.id()}"
+                                    th:text="${staff.displayName()}"></option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">Assign</button>
+                    </form>
+                    <span th:if="${#lists.isEmpty(staffOptions)}">No technicians available</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button class="btn btn-outline-secondary" type="submit">Sign out</button>
+    </form>
+</main>
+</body>
+</html>

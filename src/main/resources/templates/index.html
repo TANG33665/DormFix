@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DormFix</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
-</head><body class="bg-light"><main class="container py-5">
-<h1>DormFix</h1><p class="lead">Dormitory Maintenance Request and Progress Tracking</p>
-<div class="alert alert-info">Project foundation. Account provisioning and repair workflows are under development.</div>
-<p>Report a repair, follow progress, and confirm the result.</p>
-<a class="btn btn-primary" th:href="@{/login}">Sign in</a>
-</main><script th:src="@{/webjars/chart.js/4.4.8/dist/chart.umd.js}"></script></body></html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${studentUsername != null ? 'Student dashboard | DormFix' : 'DormFix'}">DormFix</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+<main class="container py-5">
+    <section th:unless="${studentUsername != null}">
+        <h1>DormFix</h1>
+        <p class="lead">Dormitory Maintenance Request and Progress Tracking</p>
+        <a class="btn btn-primary" th:href="@{/student/dashboard}">Student sign in</a>
+    </section>
+    <section th:if="${studentUsername != null}">
+        <h1>Student dashboard</h1>
+        <p class="lead" th:text="|Signed in as ${studentUsername}|">Signed in</p>
+        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Repair requests">
+            <a class="btn btn-primary" th:href="@{/student/requests/new}">New repair request</a>
+            <a class="btn btn-outline-primary" th:href="@{/student/requests}">My Requests</a>
+        </nav>
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-secondary" type="submit">Sign out</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
